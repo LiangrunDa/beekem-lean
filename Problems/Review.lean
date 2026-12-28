@@ -20,3 +20,15 @@ open Proofs.BeeKEM.Security.PPT.Frontier.Fields
 #print axioms Machine.raw_height
 #print axioms Machine.flex_height
 #print axioms RootScope.root_iff
+#check BeeKEMVariants.D1.verified
+#print axioms BeeKEMVariants.D1.verified
+#check BeeKEMVariants.D1.verified_words
+#print axioms BeeKEMVariants.D1.verified_words
+#check BeeKEMVariants.D1.verified_source
+#print axioms BeeKEMVariants.D1.verified_source
+#check BeeKEMVariants.D1.verified_ranked
+#print axioms BeeKEMVariants.D1.verified_ranked
+#check BeeKEMVariants.D1.security
+#print axioms BeeKEMVariants.D1.security
+#check BeeKEMVariants.D1.correctness
+#print axioms BeeKEMVariants.D1.correctness
