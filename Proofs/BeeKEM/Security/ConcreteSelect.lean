@@ -1,0 +1,94 @@
+module
+
+public import Proofs.BeeKEM.Security.ConcreteGame
+public import Proofs.BeeKEM.Security.ConcreteTests
+public import Proofs.BeeKEM.Security.SelectFinite
+
+@[expose] public section
+
+namespace Proofs.BeeKEM.Security.Live.Wide.Select
+
+open MeasureTheory IdealSecret SingleChallenge Batch.Path
+open scoped ENNReal
+
+variable {P : Suite} {n m q h L : Nat}
+
+variable [MeasurableSpace P.PK] [MeasurableSpace P.SK]
+    [MeasurableSpace P.DK] [MeasurableSpace P.Coins]
+variable [Countable P.PK] [Countable P.SK]
+    [Countable P.DK] [Countable P.Coins] [MeasurableSingletonClass P.PK]
+    [MeasurableSingletonClass P.SK] [MeasurableSingletonClass P.DK]
+    [MeasurableSingletonClass P.Coins]
+
+variable {hh : 0 < h} {K : Keys P} {S : Sources P Unit}
+    {e : P.SK ↪ Bits n} (fill : P.SK) (pad : Bits n)
+    (v : Two.Consistent S K) (room : Nat.clog 2 (q+2) < h)
+    (independent : S.root = (S.pairs.map Prod.fst).prod S.pairs)
+    {ε : ℝ≥0∞}
+    (fixed : FixedMessageCorrect P (OneSession.Joint.actualLaw S.pairs S.coins) ε)
+
+variable {F : Plan m q L} {k : Nat}
+
+include v room independent
+
+section Raw
+
+variable {A : Player P n m} (limit : Game.QueryBound A (q+1))
+    (scope : Original F hh K e S A k)
+
+include limit scope
+
+theorem raw_identity :
+    let D := grouped (rawCells F hh e fill k A pad)
+    let R := Plain.supply S n m q h
+    diff (Plain.rate (q := q) hh K e S A k) =
+      2 * (((q+1)*L : Nat) : ℝ) * ((q+1 : Nat) : ℝ) * h * Raw.oneSum D R := by
+  intro D R
+  rw [Raw.oneSum_eq D R v.pair]
+  exact raw_signed fill pad v room independent limit scope
+
+include fixed in
+theorem raw_guarantee :
+    let D := grouped (rawCells F hh e fill k A pad)
+    let R := Plain.supply S n m q h
+    OriginalResult q hh K e S A k
+      (2 * (((q+1)*L : Nat) : ℝ) * ((q+1 : Nat) : ℝ) * h * Raw.oneBound D R) ε := by
+  intro D R
+  rw [Raw.oneBound_eq D R v.pair]
+  apply raw_result v fixed room.le limit
+  exact raw_bound fill pad v room independent limit scope
+
+end Raw
+
+section Flex
+
+variable {A : Derived.Tagged P n m q} {decode : Bits n → P.SK} {enc : P.DK → Bits n}
+    (parse : Function.LeftInverse decode e) (limit : ∀ t, Game.QueryBound (A t) (q+1))
+    (uniformKey : MeasurePreserving enc S.keys (uniform n))
+    (scope : Scope F hh K e (Derived.transform enc decode) S A k)
+
+include parse limit scope uniformKey
+
+theorem flex_identity :
+    let D := grouped (flexCells F hh enc fill k A pad)
+    let R := Plain.supply S n m q h
+    diff (Derived.rate hh K e enc decode S A k) =
+      2 * (((q+1)*L : Nat) : ℝ) * ((q+1 : Nat) : ℝ) * h * Flex.oneSum D R := by
+  intro D R
+  rw [Flex.oneSum_eq D R v.pair]
+  exact flex_signed fill pad v room independent parse limit scope uniformKey
+
+include fixed in
+theorem flex_guarantee :
+    let D := grouped (flexCells F hh enc fill k A pad)
+    let R := Plain.supply S n m q h
+    DerivedResult hh K e enc decode S A k
+      (2 * (((q+1)*L : Nat) : ℝ) * ((q+1 : Nat) : ℝ) * h * Flex.oneBound D R) ε := by
+  intro D R
+  rw [Flex.oneBound_eq D R v.pair]
+  apply flex_result v fixed room.le limit
+  exact flex_bound fill pad v room independent parse limit scope uniformKey
+
+end Flex
+
+end Proofs.BeeKEM.Security.Live.Wide.Select

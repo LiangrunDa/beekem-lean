@@ -1,0 +1,26 @@
+name = "WishProofs"
+version = "0.1.0"
+defaultTargets = ["Proofs"]
+
+[leanOptions]
+autoImplicit = false
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.37.1"
+
+[[lean_lib]]
+name = "Proofs"
+globs = ["Proofs", "Proofs.+"]
+
+# Local, pinned source subsets prepared by tools/beekem-ppt/prepare.py.
+[[lean_lib]]
+name = "Cslib"
+srcDir = ".lake/beekem-ppt/cslib"
+leanOptions = {autoImplicit = true, relaxedAutoImplicit = true, experimental.vcgen = true}
+
+[[lean_lib]]
+name = "CslibFrontier"
+srcDir = ".lake/beekem-ppt/cslib-frontier"
+leanOptions = {autoImplicit = false, relaxedAutoImplicit = false, experimental.vcgen = true}
